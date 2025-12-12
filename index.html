@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مكتبة الكتب الإلكترونية</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        /* Login Page */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 450px;
+        }
+        
+        .login-card h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 32px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: #e0e0e0;
+            cursor: pointer;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .form-section {
+            display: none;
+        }
+        
+        .form-section.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #38a169;
+        }
+        
+        .btn-danger {
+            background: #f56565;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #e53e3e;
+        }
+        
+        .btn-warning {
+            background: #ed8936;
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background: #dd6b20;
+        }
+        
+        /* Library Page */
+        .library-page {
+            display: none;
+        }
+        
+        .library-page.active {
+            display: block;
+        }
+        
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .header-left h1 {
+            color: #667eea;
+            font-size: 24px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-name {
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .logout-btn {
+            padding: 8px 20px;
+            background: #f56565;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .logout-btn:hover {
+            background: #e53e3e;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 10px;
+            flex: 1;
+            max-width: 500px;
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            font-size: 16px;
+        }
+        
+        .add-book-btn {
+            padding: 10px 25px;
+            border-radius: 25px;
+        }
+        
+        main {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .filter-section {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .filter-section select {
+            padding: 10px 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+        
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        
+        .book-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .book-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .book-content {
+            padding: 20px;
+        }
+        
+        .book-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .book-author {
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .book-description {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 15px;
+            max-height: 60px;
+            overflow: hidden;
+        }
+        
+        .book-price {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .book-status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .status-available {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .status-borrowed {
+            background: #feebc8;
+            color: #7c2d12;
+        }
+        
+        .status-sold {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+        
+        .book-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .book-actions button {
+            flex: 1;
+            min-width: 70px;
+            padding: 8px 12px;
+            font-size: 13px;
+            border-radius: 8px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-content h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+        
+        .form-actions button {
+            flex: 1;
+        }
+        
+        #status, #authStatus {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        #status.success, #authStatus.success {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 2px solid #48bb78;
+            display: block;
+        }
+        
+        #status.error, #authStatus.error {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 2px solid #f56565;
+            display: block;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: white;
+            font-size: 18px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 15px;
+            color: #666;
+        }
+        
+        .empty-state h3 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+            }
+            
+            .search-box {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login/Register Page -->
+    <div id="authPage" class="login-container">
+        <div class="login-card">
+            <h1>📚 مكتبة الكتب الإلكترونية</h1>
+            
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('login')">تسجيل الدخول</button>
+                <button class="tab" onclick="switchTab('register')">إنشاء حساب</button>
+            </div>
+            
+            <div id="authStatus"></div>
+            
+            <!-- Login Form -->
+            <div id="loginForm" class="form-section active">
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>اسم المستخدم</label>
+                        <input type="text" id="loginUsername" required>
+                    </div>
+                    <div class="form-group">
+                        <label>كلمة المرور</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">دخول 🔓</button>
+                </form>
+            </div>
+            
+            <!-- Register Form -->
+            <div id="registerForm" class="form-section">
+                <form onsubmit="handleRegister(event)">
+                    <div class="form-group">
+                        <label>الاسم الكامل</label>
+                        <input type="text" id="regFullName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>اسم المستخدم</label>
+                        <input type="text" id="regUsername" required minlength="3">
+                    </div>
+                    <div class="form-group">
+                        <label>البريد الإلكتروني</label>
+                        <input type="email" id="regEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label>كلمة المرور</label>
+                        <input type="password" id="regPassword" required minlength="6">
+                    </div>
+                    <button type="submit" class="btn btn-success">إنشاء حساب ✨</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Library Page -->
+    <div id="libraryPage" class="library-page">
+        <header>
+            <div class="header-content">
+                <div class="header-left">
+                    <h1>📚 مكتبة الكتب</h1>
+                    <div class="user-info">
+                        <span class="user-name" id="currentUserName">مرحباً</span>
+                        <button class="logout-btn" onclick="handleLogout()">خروج</button>
+                    </div>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="ابحث عن كتاب أو مؤلف...">
+                </div>
+                <button class="btn btn-primary add-book-btn" onclick="openAddModal()">➕ إضافة كتاب</button>
+            </div>
+        </header>
+        
+        <main>
+            <div id="status"></div>
+            
+            <div class="filter-section">
+                <div>
+                    <label>تصفية حسب الحالة:</label>
+                    <select id="statusFilter" onchange="loadBooks()">
+                        <option value="all">الكل</option>
+                        <option value="available">متاح</option>
+                        <option value="borrowed">مستعار</option>
+                        <option value="sold">مباع</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="booksContainer" class="books-grid">
+                <div class="loading">جاري تحميل الكتب...</div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Add/Edit Book Modal -->
+    <div id="bookModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">إضافة كتاب جديد</h2>
+            <form id="bookForm">
+                <input type="hidden" id="bookId">
+                
+                <div class="form-group">
+                    <label>عنوان الكتاب *</label>
+                    <input type="text" id="title" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>المؤلف *</label>
+                    <input type="text" id="author" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>رابط الصورة</label>
+                    <input type="url" id="imageUrl" placeholder="https://example.com/image.jpg">
+                </div>
+                
+                <div class="form-group">
+                    <label>السعر (جنيه) *</label>
+                    <input type="number" id="price" step="0.01" min="0" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>الوصف</label>
+                    <textarea id="description" placeholder="وصف مختصر عن الكتاب..."></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-success">حفظ</button>
+                    <button type="button" class="btn btn-danger" onclick="closeModal()">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Transaction Modal -->
+    <div id="transactionModal" class="modal">
+        <div class="modal-content">
+            <h2 id="transactionTitle">عملية</h2>
+            <form id="transactionForm">
+                <input type="hidden" id="transactionBookId">
+                <input type="hidden" id="transactionType">
+                
+                <div class="form-group" id="returnDateGroup" style="display:none;">
+                    <label>تاريخ الإرجاع المتوقع</label>
+                    <input type="date" id="returnDate">
+                </div>
+                
+                <p id="transactionMessage" style="margin-bottom: 20px; color: #666;"></p>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-success">تأكيد</button>
+                    <button type="button" class="btn btn-danger" onclick="closeTransactionModal()">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ⚠️ IMPORTANT: Replace with your Supabase credentials
+        const SUPABASE_URL = 'https://dbguvguzzkfdviumxixw.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRiZ3V2Z3V6emtmZHZpdW14aXh3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU0ODkyNDMsImV4cCI6MjA4MTA2NTI0M30.wb5sIayk5k0Nt-NjALhVGq8Bz-1zliHOMpyWCbtyVeo';
+        
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        
+        let currentUser = null;
+        let allBooks = [];
+        
+        // Check if user is already logged in
+        function checkAuth() {
+            const user = localStorage.getItem('libraryUser');
+            if (user) {
+                currentUser = JSON.parse(user);
+                showLibraryPage();
+            }
+        }
+        
+        // Switch between login/register tabs
+        function switchTab(tab) {
+            const tabs = document.querySelectorAll('.tab');
+            const forms = document.querySelectorAll('.form-section');
+            
+            tabs.forEach(t => t.classList.remove('active'));
+            forms.forEach(f => f.classList.remove('active'));
+            
+            if (tab === 'login') {
+                tabs[0].classList.add('active');
+                document.getElementById('loginForm').classList.add('active');
+            } else {
+                tabs[1].classList.add('active');
+                document.getElementById('registerForm').classList.add('active');
+            }
+            
+            document.getElementById('authStatus').style.display = 'none';
+        }
+        
+        // Show status message
+        function showStatus(message, type, targetId = 'status') {
+            const statusDiv = document.getElementById(targetId);
+            statusDiv.textContent = message;
+            statusDiv.className = type;
+            
+            if (type === 'success') {
+                setTimeout(() => {
+                    statusDiv.style.display = 'none';
+                }, 3000);
+            }
+        }
+        
+        // Handle registration
+        async function handleRegister(e) {
+            e.preventDefault();
+            
+            const userData = {
+                full_name: document.getElementById('regFullName').value,
+                username: document.getElementById('regUsername').value,
+                email: document.getElementById('regEmail').value,
+                password: document.getElementById('regPassword').value
+            };
+            
+            try {
+                const { data, error } = await supabase
+                    .from('users')
+                    .insert([userData])
+                    .select();
+                
+                if (error) {
+                    if (error.code === '23505') {
+                        throw new Error('اسم المستخدم أو البريد موجود بالفعل');
+                    }
+                    throw error;
+                }
+                
+                showStatus('✅ تم إنشاء الحساب بنجاح! يمكنك تسجيل الدخول الآن', 'success', 'authStatus');
+                switchTab('login');
+                document.getElementById('registerForm').reset();
+                
+            } catch (error) {
+                console.error('Error registering:', error);
+                showStatus('❌ خطأ: ' + error.message, 'error', 'authStatus');
+            }
+        }
+        
+        // Handle login
+        async function handleLogin(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            try {
+                const { data, error } = await supabase
+                    .from('users')
+                    .select('*')
+                    .eq('username', username)
+                    .eq('password', password)
+                    .single();
+                
+                if (error || !data) {
+                    throw new Error('اسم المستخدم أو كلمة المرور غير صحيحة');
+                }
+                
+                currentUser = data;
+                localStorage.setItem('libraryUser', JSON.stringify(data));
+                showLibraryPage();
+                
+            } catch (error) {
+                console.error('Error logging in:', error);
+                showStatus('❌ ' + error.message, 'error', 'authStatus');
+            }
+        }
+        
+        // Handle logout
+        function handleLogout() {
+            if (confirm('هل تريد تسجيل الخروج؟')) {
+                currentUser = null;
+                localStorage.removeItem('libraryUser');
+                document.getElementById('authPage').style.display = 'flex';
+                document.getElementById('libraryPage').classList.remove('active');
+                document.getElementById('loginForm').reset();
+            }
+        }
+        
+        // Show library page
+        function showLibraryPage() {
+            document.getElementById('authPage').style.display = 'none';
+            document.getElementById('libraryPage').classList.add('active');
+            document.getElementById('currentUserName').textContent = 'مرحباً ' + currentUser.full_name;
+            loadBooks();
+        }
+        
+        // Load books
+        async function loadBooks() {
+            try {
+                const container = document.getElementById('booksContainer');
+                container.innerHTML = '<div class="loading">جاري تحميل الكتب...</div>';
+                
+                let query = supabase.from('books').select('*').order('created_at', { ascending: false });
+                
+                const statusFilter = document.getElementById('statusFilter').value;
+                if (statusFilter !== 'all') {
+                    query = query.eq('status', statusFilter);
+                }
+                
+                const { data, error } = await query;
+                
+                if (error) throw error;
+                
+                allBooks = data;
+                displayBooks(data);
+                
+            } catch (error) {
+                console.error('Error loading books:', error);
+                showStatus('❌ خطأ في تحميل الكتب: ' + error.message, 'error');
+            }
+        }
+        
+        // Display books
+        function displayBooks(books) {
+            const container = document.getElementById('booksContainer');
+            
+            if (books.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h3>📚 لا توجد كتب</h3>
+                        <p>ابدأ بإضافة كتاب جديد!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = books.map(book => `
+                <div class="book-card">
+                    <img src="${book.image_url || 'https://via.placeholder.com/280x300/667eea/ffffff?text=📚'}" 
+                         alt="${book.title}" 
+                         class="book-image"
+                         onerror="this.src='https://via.placeholder.com/280x300/667eea/ffffff?text=📚'">
+                    <div class="book-content">
+                        <div class="book-title">${book.title}</div>
+                        <div class="book-author">✍️ ${book.author}</div>
+                        <div class="book-description">${book.description || 'لا يوجد وصف'}</div>
+                        <div class="book-price">${book.price} جنيه</div>
+                        <span class="book-status status-${book.status}">
+                            ${book.status === 'available' ? '✅ متاح' : 
+                              book.status === 'borrowed' ? '📖 مستعار' : '🔒 مباع'}
+                        </span>
+                        <div class="book-actions">
+                            ${book.status === 'available' ? `
+                                <button class="btn btn-success" onclick="openTransactionModal('${book.id}', 'borrow', '${book.title}')">استعارة</button>
+                                <button class="btn btn-warning" onclick="openTransactionModal('${book.id}', 'purchase', '${book.title}')">شراء</button>
+                            ` : ''}
+                            <button class="btn btn-primary" onclick="openEditModal('${book.id}')">تعديل</button>
+                            <button class="btn btn-danger" onclick="deleteBook('${book.id}')">حذف</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filtered = allBooks.filter(book => 
+                book.title.toLowerCase().includes(searchTerm) ||
+                book.author.toLowerCase().includes(searchTerm) ||
+                (book.description && book.description.toLowerCase().includes(searchTerm))
+            );
+            displayBooks(filtered);
+        });
+        
+        // Open add modal
+        function openAddModal() {
+            document.getElementById('modalTitle').textContent = 'إضافة كتاب جديد';
+            document.getElementById('bookForm').reset();
+            document.getElementById('bookId').value = '';
+            document.getElementById('bookModal').classList.add('active');
+        }
+        
+        // Open edit modal
+        function openEditModal(bookId) {
+            const book = allBooks.find(b => b.id === bookId);
+            if (!book) return;
+            
+            document.getElementById('modalTitle').textContent = 'تعديل الكتاب';
+            document.getElementById('bookId').value = book.id;
+            document.getElementById('title').value = book.title;
+            document.getElementById('author').value = book.author;
+            document.getElementById('imageUrl').value = book.image_url || '';
+            document.getElementById('price').value = book.price;
+            document.getElementById('description').value = book.description || '';
+            document.getElementById('bookModal').classList.add('active');
+        }
+        
+        // Close modal
+        function closeModal() {
+            document.getElementById('bookModal').classList.remove('active');
+        }
+        
+        // Save book
+        document.getElementById('bookForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const bookId = document.getElementById('bookId').value;
+            const bookData = {
+                title: document.getElementById('title').value,
+                author: document.getElementById('author').value,
+                image_url: document.getElementById('imageUrl').value || null,
+                price: parseFloat(document.getElementById('price').value),
+                description: document.getElementById('description').value || null,
+                added_by: currentUser.id
+            };
+            
+            try {
+                let result;
+                if (bookId) {
+                    result = await supabase.from('books').update(bookData).eq('id', bookId);
+                } else {
+                    result = await supabase.from('books').insert([bookData]);
+                }
+                
+                if (result.error) throw result.error;
+                
+                showStatus('✅ تم حفظ الكتاب بنجاح!', 'success');
+                closeModal();
+                loadBooks();
+                
+            } catch (error) {
+                console.error('Error saving book:', error);
+                showStatus('❌ خطأ في حفظ الكتاب: ' + error.message, 'error');
+            }
+        });
+        
+        // Delete book
+        async function deleteBook(bookId) {
+            if (!confirm('هل أنت متأكد من حذف هذا الكتاب؟')) return;
+            
+            try {
+                const { error } = await supabase.from('books').delete().eq('id', bookId);
+                if (error) throw error;
+                
+                showStatus('✅ تم حذف الكتاب بنجاح!', 'success');
+                loadBooks();
